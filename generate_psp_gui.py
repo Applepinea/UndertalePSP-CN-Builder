@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Applepinea
+#
+# This file is part of the Undertale PSP Simplified Chinese builder,
+# distributed under the GNU Affero General Public License v3.0 or later.
+# See the LICENSE file at the repository root for the full text.
 """《传说之下 / Undertale》PSP 汉化修复版 全中文图形化生成器"""
 import os
 import shutil

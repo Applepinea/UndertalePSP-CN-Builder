@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Applepinea
+#
+# This file is part of the Undertale PSP Simplified Chinese builder,
+# distributed under the GNU Affero General Public License v3.0 or later.
+# See the LICENSE file at the repository root for the full text.
 """Generate the cn Chinese PSP build from PSPreprocessor/result/ + patch/cn_patch.utp."""
 import argparse
 import hashlib

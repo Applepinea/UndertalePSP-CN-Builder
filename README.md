@@ -56,7 +56,7 @@ A local delta-patch builder for the Simplified Chinese PSP port of *Undertale*. 
 ├── generate_psp_gui.py      # Tkinter 中文图形界面 / Chinese GUI wrapper
 ├── make_cn_diff.py          # 从原版与汉化成品生成 UTP1 差量补丁 / Diff generator
 ├── 一键生成PSP版.bat         # Windows 一键启动脚本 / Windows launcher
-├── LICENSE                  # MIT（仅覆盖本仓库原创脚本）
+├── LICENSE                  # AGPL-3.0 许可证全文 / AGPL-3.0 license text
 ├── THIRD_PARTY_NOTICES.md   # 上游 AGPL-3.0 等第三方许可声明
 ├── .github/workflows/
 │   └── python-checks.yml    # CI：语法检查、ruff 静态检查、资产合规守卫
@@ -90,22 +90,41 @@ This project builds upon the following open-source projects, ports, and localiza
 
 ## 许可证 / License
 
-本仓库的**原创构建脚本**（`generate_psp.py`、`generate_psp_gui.py`、`make_cn_diff.py`、
-`scripts/apply_all_patches.py`、`一键生成PSP版.bat`）以 **MIT** 协议发布，详见 [LICENSE](LICENSE)。
+本项目**整体**以 **GNU Affero General Public License v3.0（AGPL-3.0）** 发布，
+许可证全文见 [LICENSE](LICENSE)。
 
-> **重要**：MIT **仅覆盖上述原创脚本**。本项目生成的 `EBOOT.PBP` 衍生自
-> **Butterscotch**（MrPowerGamerBR），采用 **AGPL-3.0**；`Butterscotch Preprocessor.exe`
-> 来自 Sérgiodev 的 PSP 移植；游戏文本与字库版权归原汉化组与 Toby Fox。
-> **分发含 `EBOOT.PBP` 的运行包时，必须遵守 AGPL-3.0 并保留完整致谢。**
+选择 AGPL-3.0 而非更宽松的许可，是为了让**整个工具链处于同一许可证之下**：
+本仓库的构建脚本（`generate_psp.py`、`generate_psp_gui.py`、`make_cn_diff.py`、
+`scripts/apply_all_patches.py`、`一键生成PSP版.bat`）与它们生成的 `EBOOT.PBP`——
+后者衍生自 **Butterscotch**（MrPowerGamerBR，AGPL-3.0）——保持一致，避免脚本与
+衍生运行器之间出现许可边界争议。
+
+> **重要**：AGPL-3.0 **不授予任何游戏资产权利**。`Butterscotch Preprocessor.exe`
+> 来自 Sérgiodev 的 PSP 移植，内含 PyInstaller / Python / Pillow / NumPy / Tcl-Tk
+> 等组件，各自沿用原始许可证；游戏文本与字库版权归原汉化组与 Toby Fox 所有。
 > 各组件的详细许可信息见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-The original build scripts in this repository are released under the **MIT** license
-(see [LICENSE](LICENSE)). **This does not extend to the build outputs**: `EBOOT.PBP` derives
-from **Butterscotch** (MrPowerGamerBR, **AGPL-3.0**), `Butterscotch Preprocessor.exe` comes
-from Sérgiodev's PSP port, and the game text/glyphs belong to the original translation group
-and Toby Fox. **Distributing a package containing `EBOOT.PBP` requires full AGPL-3.0
-compliance, including complete attribution.** See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-for per-component details.
+### 你需要做什么 / What You Must Do
+
+| 场景 | 要求 |
+|---|---|
+| 自己使用、本地构建 | 无额外义务，AGPL 不限制私人使用 |
+| **分发**修改后的脚本或构建包 | 必须以 AGPL-3.0 提供**完整对应源代码**，随附 `LICENSE` 全文，保留全部致谢 |
+| 把它做成**在线服务** | AGPL 第 13 条：须向网络用户提供获取源代码的方式 |
+
+**This repository is distributed as a whole under the
+[GNU Affero General Public License v3.0](LICENSE).** AGPL-3.0 was chosen so the entire
+toolchain — the build scripts **and** the `EBOOT.PBP` they produce (derived from
+**Butterscotch**, AGPL-3.0) — sits under one license with no boundary ambiguity.
+
+> **AGPL-3.0 grants no rights to any game asset.** `Butterscotch Preprocessor.exe` comes from
+> Sérgiodev's PSP port and bundles PyInstaller / Python / Pillow / NumPy / Tcl-Tk under their
+> own licenses; the game text and glyphs belong to the original translation group and Toby Fox.
+> See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for per-component details.
+
+If you **distribute** a modified build or package, you must provide the complete corresponding
+source under AGPL-3.0, ship the full `LICENSE` text, and keep every attribution. If you turn
+this into a **network service**, AGPL section 13 requires offering the source to users.
 
 ### 持续集成 / CI
 
