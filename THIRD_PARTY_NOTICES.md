@@ -44,8 +44,15 @@ toolchain (scripts + runner + preprocessing workflow) sits under a single licens
 
 ## 4. 《传说之下 / Undertale》简体中文文本与字库
 
-- **来源**：原 PC 版《Undertale》简体中文汉化组的翻译成果与基础中文字库。
-- **权利状态**：**版权归原汉化组与原作者 Toby Fox 所有**，本项目不主张任何权利。
+- **来源**：**百度 Undertale 吧 · 贴吧汉化组**（Undertale Tieba Localization Group，
+  现名「好人汉化组」）2016/05/01 首发的 PC 版简体中文翻译与基础中文字库；
+  以及后续 **依旧W如此** 制作的 PSV / PC 移植版（补充翻译：**百影虱子**；
+  测试与支持：**_小狸飞刀_**/AdventCirno）。
+- **核心成员**：组长 / 主力程序 **好人Ⅲ（DEMO）**(@此人没有名字)，及初翻、校对、
+  润色、美工、测试等全体成员（完整名单见仓库
+  [README.md](README.md#汉化--chinese-localization) 的「致谢」章节）。
+- **权利状态**：**版权归 Undertale吧_贴吧汉化组（现「好人汉化组」）与原作者
+  Toby Fox 所有**，本项目不主张任何权利，仅依据 AGPL-3.0 开源精神致谢引用。
 - **重要**：**游戏资产与文本不受 AGPL-3.0 覆盖**。本仓库的 AGPL-3.0 仅适用于本项目
   自己编写的代码；它不能也不授权任何人分发游戏本体资源。
 - **合规说明**：本仓库**不包含**任何游戏文本、字库、`data.win`、`*.BIN`、`*.PBP` 或完整成品包。
@@ -80,8 +87,9 @@ toolchain (scripts + runner + preprocessing workflow) sits under a single licens
    `*.exe`、`*.utp` 或任何游戏本体资源与完整成品压缩包。
 2. 分发本项目（含 `EBOOT.PBP`）时，**必须**遵守 AGPL-3.0：随附许可证全文、
    提供对应源代码、保留全部致谢。
-3. **AGPL-3.0 不授予任何游戏资产权利**。游戏文本、字库与美术资源仍归原汉化组与
-   Toby Fox 所有，本项目不因开源许可而获得或转授这些权利。
+3. **AGPL-3.0 不授予任何游戏资产权利**。游戏文本、字库与美术资源仍归
+   **Undertale吧_贴吧汉化组**（现「好人汉化组」）与原作者 Toby Fox 所有，
+   本项目不因开源许可而获得或转授这些权利。
 
 ---
 

@@ -126,7 +126,45 @@ This project builds upon the following open-source projects, ports, and localiza
   https://github.com/SandstoneDev/butterscotch-psp
 - **UNDERTALE PSP Port** — PSP port & `PSPreprocessor` (`Butterscotch Preprocessor.exe`) (by Sérgiodev)  
   https://www.reddit.com/r/PSP/comments/1xa3gcc/undertale_psp_port_by_s%C3%A9rgiodev/
-- **《传说之下 / Undertale》原 PC 汉化组** — 简体中文文本与基础中文字库来源 (Original PC Simplified Chinese translation & glyphs)
+
+### 汉化 / Chinese Localization
+
+本项目使用的简体中文文本与基础中文字库，来自 **百度 Undertale 吧 · 贴吧汉化组**
+（现「好人汉化组」）的汉化成果，以及后续的 PSV / PC 移植版。**衷心感谢以下每一位译者：**
+
+The Simplified Chinese text and base glyphs used by this project come from the
+**Undertale Tieba Localization Group** (百度 Undertale 吧 · 贴吧汉化组, now known as
+「好人汉化组」) and the later PSV / PC ports. **Our sincere thanks to every contributor below:**
+
+**贴吧汉化组 · PC 版原创翻译（2016/05/01 首发）**
+
+| 分工 | 成员 |
+|---|---|
+| 组长 / 主力程序 | 好人Ⅲ（DEMO）(@此人没有名字) |
+| 初翻 | Selina_616earth、丸鸟、Wiike、稀神梅莉、Yig、Chara小三(@凉壳)、米粒(@Emily爱薄荷)、祈雨(@几近冰封_温柔)、洋酒(@来杯红茶吗)、JH |
+| 校对 | 凤凰山芭蕉、米粒、丸鸟、稀神梅莉 |
+| 润色 | stargazy(@转转神)—主力、凤凰山芭蕉、好人Ⅲ（DEMO）、reminiscence、Wiike、洋酒 |
+| 程序协力 | VShawn、SomVinden |
+| 海外协助 | 미리칸 |
+| 美工 | Goneking(@wzlsBai)、☆狂乱Z绮罗魂☆、JH |
+| 测试 | Ashley、爱吃牛奶的猫、BlackJack、CoCo水君、草薙火铭、郭小胖胖、憨熊、火半们都惊呆了、教授小可爱、☆狂乱Z绮罗魂☆、King、凉壳、MrUrest、Q爪吉蒂、讨厌君、天双、雨矢、小疋猫 |
+
+**PSV / PC 移植与后续维护**
+
+| 分工 | 成员 |
+|---|---|
+| PSV / PC 版移植、简校、测试 | **依旧W如此** |
+| 补充文本翻译 | **百影虱子** |
+| 测试 & 支持 | **_小狸飞刀_**（AdventCirno） |
+| NoNpDrm 版相关 | 凱kane159 |
+
+> 本项目的简体中文文本经比对确认即为该组译名体系（安黛因、帕派瑞斯、艾菲斯、镁塔顿、
+> 杉斯、托丽尔等），标志性台词「你充满了决心」亦为该组译法。
+> **游戏文本与字库版权归 Undertale吧_贴吧汉化组（现「好人汉化组」）与原作者 Toby Fox 所有，
+> 本项目不主张任何权利。**
+
+**其他 / Others**
+
 - **PPSSPP** — 用于 `480×272` 渲染、字库排版与按键映射测试 (Rendering & input verification)  
   https://www.ppsspp.org/
 
@@ -145,7 +183,8 @@ This project builds upon the following open-source projects, ports, and localiza
 
 > **重要**：AGPL-3.0 **不授予任何游戏资产权利**。`Butterscotch Preprocessor.exe`
 > 来自 Sérgiodev 的 PSP 移植，内含 PyInstaller / Python / Pillow / NumPy / Tcl-Tk
-> 等组件，各自沿用原始许可证；游戏文本与字库版权归原汉化组与 Toby Fox 所有。
+> 等组件，各自沿用原始许可证；游戏文本与字库版权归 **Undertale吧_贴吧汉化组**
+> （现「好人汉化组」）与原作者 Toby Fox 所有，详见上方「汉化 / Chinese Localization」。
 > 各组件的详细许可信息见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ### 你需要做什么 / What You Must Do
