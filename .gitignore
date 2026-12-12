@@ -12,6 +12,10 @@ data.win
 # Patch binaries (distributed via GitHub Releases)
 patch/*.utp
 
+# Extracted preprocessing backend (built into the release exe, not tracked)
+bslib/
+*.pyc
+
 # Archives & emulator states
 *.zip
 *.rar

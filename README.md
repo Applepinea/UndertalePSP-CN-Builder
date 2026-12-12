@@ -12,8 +12,10 @@ A local delta-patch builder for the Simplified Chinese PSP port of *Undertale*. 
 - **按键图标对齐 / Pixel-Aligned Button Prompts**：在对话主字体 `Font[2]` 中重绘 `7×7` 像素的 `[○]`、`[×]`、`[△]` 图标并修正垂直与水平居中偏移。
 - **摇杆映射 / Analog Stick Support**：在 `EBOOT.PBP` 中将 PSP 左摇杆（`Lx`/`Ly`）映射至十字键输入，可直接用摇杆移动。
 - **开始与退出键位 / Start & Exit Controls**：主界面补充 `[PRESS START]` 提示并将 `START` 映射为确认；保留 `START + SELECT` 组合键退出并恢复 `QUITTING.` 渐显提示（按住 `SELECT` 时不会误触发 `START` 确认）。
-- **全中文工具界面 / Localized UI**：汉化了 `Butterscotch Preprocessor.exe` 与本地构建器 `generate_psp_gui.py` 的全部界面。
-- **正版差量校验 / Official-Copy Verification**：通过 `UTP1` 块级异或 + LZMA 差量补丁（`cn_patch.utp`）校验正版预处理 `data.win` 的 SHA-256，确保输入为原版文件且输出字节级一致。
+- **一键生成 / One-Click Build**：把「预处理 → 汉化 → 组装」合并为单个流程。选一次游戏目录、点一次按钮，
+  直接产出可玩成品；无需单独运行预处理器，也无需安装 Python 或第三方库。
+- **全中文工具界面 / Localized UI**：一键生成器界面全中文（含预处理后端），并提供命令行模式。
+- **正版差量校验 / Official-Copy Verification**：通过 `UTP1` 块级异或 + LZMA 差量补丁（`cn_patch.utp`）校验正版 `data.win` 的 SHA-256，确保输入为原版文件且输出字节级一致。
 
 ---
 
@@ -28,23 +30,34 @@ A local delta-patch builder for the Simplified Chinese PSP port of *Undertale*. 
 
 ### 普通用户 / For Players
 
-1. 前往本仓库的 **Releases** 页面下载已打包好的构建器压缩包（`undertale_psp_cn_builder_ready.zip`）并解压。
-2. 将你**正版 PC v1.08《Undertale》**安装目录下的游戏文件复制到 `PSPreprocessor/` 目录中。
-3. 双击运行 `一键生成PSP版.bat`（或在终端执行 `python generate_psp_gui.py`）：
-   - 先点击启动预处理工具 `Butterscotch Preprocessor.exe`，等待其在 `PSPreprocessor/result/` 生成原版预处理文件；
-   - 再点击「开始生成 PSP 汉化版」，工具会自动校验并应用 `patch/cn_patch.utp`，生成 `UNDERTALE_PSP/` 文件夹。
-4. 将生成的 `UNDERTALE_PSP` 文件夹整个复制到记忆棒的 `PSP/GAME/` 目录下即可游玩。
+1. 前往本仓库的 **Releases** 页面下载构建器压缩包（`undertale_psp_cn_builder_ready.zip`）并解压。
+2. 双击 `一键生成PSP版.bat`，打开「一键生成器」。
+3. 点「浏览…」选中你**正版 PC v1.08《Undertale》**的游戏根目录（内含 `data.win`）。
+4. 点「一键生成」，等待进度完成。程序会**自动一次性完成**：
+   - **预处理**：把 `data.win` 转换成 PSP 资源（CLUT4/CLUT8/TEXTURES/ATLAS/SOUNDS）
+   - **汉化**：校验并应用 `patch/cn_patch.utp`（含字库重排、文本、按键图标）
+   - **组装**：复制 `EBOOT.PBP`、`CONFIG.JSN`，输出成品 `UNDERTALE_PSP/`
+5. 将生成的 `UNDERTALE_PSP` 文件夹整个复制到记忆棒的 `PSP/GAME/` 目录下即可游玩。
 
-> 命令行用户也可直接运行 `python generate_psp.py`（需要跳过哈希校验时可加 `--skip-hash-check`）。
+> **无需单独运行 `Butterscotch Preprocessor.exe`，也无需安装 Python 或任何第三方库**——
+> 预处理逻辑已内置进一键生成器。
+>
+> 高级用法（无界面）：`UndertalePSP_CN_Builder.exe --cli "<游戏目录>"`，
+> 可加 `--swap-ox` 交换 ○/× 按键映射。
 
-1. Download the pre-packaged builder (`undertale_psp_cn_builder_ready.zip`) from **Releases** and extract it.
-2. Copy your **legal PC v1.08 *Undertale*** game files into `PSPreprocessor/`.
-3. Double-click `一键生成PSP版.bat` (or run `python generate_psp_gui.py`):
-   - Launch `Butterscotch Preprocessor.exe` first to generate the preprocessed vanilla output in `PSPreprocessor/result/`;
-   - Click the build button to verify and patch into `UNDERTALE_PSP/`.
-4. Copy the `UNDERTALE_PSP` folder to `PSP/GAME/` on your Memory Stick.
+1. Download the builder package (`undertale_psp_cn_builder_ready.zip`) from **Releases** and extract it.
+2. Double-click `一键生成PSP版.bat` to open the one-click builder.
+3. Click **Browse…** and pick the root folder of your **legal PC v1.08 *Undertale*** copy (the one containing `data.win`).
+4. Click **一键生成**. The tool does everything in one pass:
+   - **Preprocess** — converts `data.win` into PSP resources (CLUT4/CLUT8/TEXTURES/ATLAS/SOUNDS)
+   - **Patch** — verifies and applies `patch/cn_patch.utp` (font repacking, text, button icons)
+   - **Assemble** — copies `EBOOT.PBP` / `CONFIG.JSN` and writes the final `UNDERTALE_PSP/`
+5. Copy the `UNDERTALE_PSP` folder to `PSP/GAME/` on your Memory Stick.
 
-> CLI usage: `python generate_psp.py` (pass `--skip-hash-check` only if you intentionally want to bypass the vanilla `data.win` SHA-256 check).
+> **No need to run `Butterscotch Preprocessor.exe` separately, and no Python or third-party
+> libraries are required** — the preprocessing logic is built into the one-click builder.
+>
+> Headless usage: `UndertalePSP_CN_Builder.exe --cli "<game folder>"`, add `--swap-ox` to swap ○/×.
 
 ---
 
@@ -53,9 +66,9 @@ A local delta-patch builder for the Simplified Chinese PSP port of *Undertale*. 
 ```text
 .
 ├── generate_psp.py          # 差量补丁应用与打包脚本 / CLI patcher & packager
-├── generate_psp_gui.py      # Tkinter 中文图形界面 / Chinese GUI wrapper
+├── generate_psp_gui.py      # 一键生成器（预处理+汉化+组装）/ One-click builder
 ├── make_cn_diff.py          # 从原版与汉化成品生成 UTP1 差量补丁 / Diff generator
-├── 一键生成PSP版.bat         # Windows 一键启动脚本 / Windows launcher
+├── 一键生成PSP版.bat         # Windows 双击启动入口 / Windows launcher
 ├── LICENSE                  # AGPL-3.0 许可证全文 / AGPL-3.0 license text
 ├── THIRD_PARTY_NOTICES.md   # 上游 AGPL-3.0 等第三方许可声明
 ├── .github/workflows/
