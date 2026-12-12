@@ -15,7 +15,6 @@ import importlib.util
 import marshal
 import os
 import struct
-import sys
 import zlib
 
 COOKIE = b"MEI\x0c\x0b\x0a\x0b\x0e"
