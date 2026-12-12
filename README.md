@@ -111,12 +111,12 @@ for per-component details.
 
 仓库配置了 GitHub Actions（`.github/workflows/python-checks.yml`），在每次 push 与 PR 时：
 
-1. 对所有受版本控制的 `.py` 文件执行 `py_compile` 语法检查（Python 3.9 / 3.12）；
+1. 对所有受版本控制的 `.py` 文件执行 `py_compile` 语法检查（Python 3.10 / 3.12）；
 2. 运行 `ruff` 检查真实缺陷类规则（`E9, F63, F7, F82, F401, F811, F841`），不强制纯风格规则；
 3. 执行**资产合规守卫**——若 `data.win`、`*.BIN`、`*.PBP`、`*.exe`、`*.utp` 等
    游戏本体文件被提交，CI 直接失败。
 
-Every push and pull request runs `py_compile` on all tracked `.py` files (Python 3.9/3.12),
+Every push and pull request runs `py_compile` on all tracked `.py` files (Python 3.10/3.12),
 `ruff` on genuine-defect rules only (`E9, F63, F7, F82, F401, F811, F841`), and a
 **compliance guard** that fails the build if any game asset (`data.win`, `*.BIN`, `*.PBP`,
 `*.exe`, `*.utp`, …) is committed.
