@@ -1,0 +1,25 @@
+# Preprocessed / original game files & generated builds
+PSPreprocessor/
+UNDERTALE_PSP/
+data.win
+*.PBP
+*.BIN
+*.bin
+*.JSN
+*.dat
+*.exe
+
+# Patch binaries (distributed via GitHub Releases)
+patch/*.utp
+
+# Archives & emulator states
+*.zip
+*.rar
+*.7z
+*.ppst
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/

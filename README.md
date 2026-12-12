@@ -1,1 +1,83 @@
-# UndertalePSP-cn-Builder
+# Undertale PSP 简体中文修复版生成器 / Undertale PSP Chinese Patcher
+
+一个用于本地生成《传说之下 / Undertale》PSP 简体中文修复版的差量构建工具。本仓库**不包含任何游戏本体资源、音乐或版权文件**，需要你自备 PC 正版游戏文件并在本地合成最终的 PSP 自制程序包。
+
+A local delta-patch builder for the Simplified Chinese PSP port of *Undertale*. This repository **contains no copyrighted game assets, audio, or binaries**—you provide your own legal PC copy of the game and build the PSP package locally.
+
+---
+
+## 修复与改动 / What's Fixed & Changed
+
+- **中文字库重排 / Chinese Font Repacking**：修复多组字库（`Font[1, 2, 4, 8, 9]`）跨 `512px` 纹理页的切分与显示问题。
+- **按键图标对齐 / Pixel-Aligned Button Prompts**：在对话主字体 `Font[2]` 中重绘 `7×7` 像素的 `[○]`、`[×]`、`[△]` 图标并修正垂直与水平居中偏移。
+- **摇杆映射 / Analog Stick Support**：在 `EBOOT.PBP` 中将 PSP 左摇杆（`Lx`/`Ly`）映射至十字键输入，可直接用摇杆移动。
+- **开始与退出键位 / Start & Exit Controls**：主界面补充 `[PRESS START]` 提示并将 `START` 映射为确认；保留 `START + SELECT` 组合键退出并恢复 `QUITTING.` 渐显提示（按住 `SELECT` 时不会误触发 `START` 确认）。
+- **全中文工具界面 / Localized UI**：汉化了 `Butterscotch Preprocessor.exe` 与本地构建器 `generate_psp_gui.py` 的全部界面。
+- **正版差量校验 / Official-Copy Verification**：通过 `UTP1` 块级异或 + LZMA 差量补丁（`cn_patch.utp`）校验正版预处理 `data.win` 的 SHA-256，确保输入为原版文件且输出字节级一致。
+
+---
+
+## 硬件要求 / Compatibility
+
+- **支持 / Supported**：PSP-2000、PSP-3000、PSP Go、PSP Street (E1000) 以及 PPSSPP 模拟器（需要开启 `MEMSIZE=1` 的 64 MB 内存模式）。
+- **不支持 / Not Supported**：PSP-1000（仅有 32 MB 内存，无法运行）。
+
+---
+
+## 使用方法 / Quick Start
+
+### 普通用户 / For Players
+
+1. 前往本仓库的 **Releases** 页面下载已打包好的构建器压缩包（`undertale_psp_cn_builder_ready.zip`）并解压。
+2. 将你**正版 PC v1.08《Undertale》**安装目录下的游戏文件复制到 `PSPreprocessor/` 目录中。
+3. 双击运行 `一键生成PSP版.bat`（或在终端执行 `python generate_psp_gui.py`）：
+   - 先点击启动预处理工具 `Butterscotch Preprocessor.exe`，等待其在 `PSPreprocessor/result/` 生成原版预处理文件；
+   - 再点击「开始生成 PSP 汉化版」，工具会自动校验并应用 `patch/cn_patch.utp`，生成 `UNDERTALE_PSP/` 文件夹。
+4. 将生成的 `UNDERTALE_PSP` 文件夹整个复制到记忆棒的 `PSP/GAME/` 目录下即可游玩。
+
+> 命令行用户也可直接运行 `python generate_psp.py`（需要跳过哈希校验时可加 `--skip-hash-check`）。
+
+1. Download the pre-packaged builder (`undertale_psp_cn_builder_ready.zip`) from **Releases** and extract it.
+2. Copy your **legal PC v1.08 *Undertale*** game files into `PSPreprocessor/`.
+3. Double-click `一键生成PSP版.bat` (or run `python generate_psp_gui.py`):
+   - Launch `Butterscotch Preprocessor.exe` first to generate the preprocessed vanilla output in `PSPreprocessor/result/`;
+   - Click the build button to verify and patch into `UNDERTALE_PSP/`.
+4. Copy the `UNDERTALE_PSP` folder to `PSP/GAME/` on your Memory Stick.
+
+> CLI usage: `python generate_psp.py` (pass `--skip-hash-check` only if you intentionally want to bypass the vanilla `data.win` SHA-256 check).
+
+---
+
+## 仓库结构 / Repository Structure
+
+```text
+.
+├── generate_psp.py          # 差量补丁应用与打包脚本 / CLI patcher & packager
+├── generate_psp_gui.py      # Tkinter 中文图形界面 / Chinese GUI wrapper
+├── make_cn_diff.py          # 从原版与汉化成品生成 UTP1 差量补丁 / Diff generator
+├── 一键生成PSP版.bat         # Windows 一键启动脚本 / Windows launcher
+└── scripts/
+    └── apply_all_patches.py # 字体、图标与 MIPS/EBOOT 底层补丁参考脚本 / Reference patch script
+```
+
+注：`*.exe`、`*.PBP`、`*.utp` 等二进制文件不直接放在源码树中，请从 Releases 获取完整构建包，或使用 `make_cn_diff.py` 自行生成差量补丁。
+
+Note: Binary files (`*.exe`, `*.PBP`, `*.utp`) are excluded from the Git tree and distributed via Releases (or generated locally with `make_cn_diff.py`).
+
+---
+
+## 致谢与引用项目 / Credits & Referenced Projects
+
+本项目基于以下开源项目、移植作品与汉化成果构建，特此感谢：
+
+This project builds upon the following open-source projects, ports, and localization work:
+
+- **Butterscotch** — GameMaker: Studio runner re-implementation (AGPL-3.0, by MrPowerGamerBR)  
+  https://github.com/ButterscotchRunner/Butterscotch
+- **butterscotch-psp** — PSP port of Butterscotch & local official-copy build workflow (by SandstoneDev)  
+  https://github.com/SandstoneDev/butterscotch-psp
+- **UNDERTALE PSP Port** — PSP port & `PSPreprocessor` (`Butterscotch Preprocessor.exe`) (by Sérgiodev)  
+  https://www.reddit.com/r/PSP/comments/1xa3gcc/undertale_psp_port_by_s%C3%A9rgiodev/
+- **《传说之下 / Undertale》原 PC 汉化组** — 简体中文文本与基础中文字库来源 (Original PC Simplified Chinese translation & glyphs)
+- **PPSSPP** — 用于 `480×272` 渲染、字库排版与按键映射测试 (Rendering & input verification)  
+  https://www.ppsspp.org/
