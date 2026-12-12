@@ -10,7 +10,7 @@ A local delta-patch builder for the Simplified Chinese PSP port of *Undertale*. 
 
 ### 一、准备 / Prerequisites
 
-- **正版 PC 版《Undertale》v1.08**（Steam / GOG 均可）
+- **正版 PC 版 Undertale v1.08**（Steam / GOG 均可）
 - **Windows 10 / 11（64 位）**
 - 磁盘空闲空间约 **500 MB**
 - 无需安装 Python，无需安装任何第三方库
