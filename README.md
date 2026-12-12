@@ -1,4 +1,4 @@
-# Undertale PSP 简体中文修复版生成器 / Undertale PSP Chinese Patcher
+# Undertale PSP 简体中文版生成器 / Undertale PSP Chinese Patcher
 
 一个用于本地生成《传说之下 / Undertale》PSP 简体中文修复版的差量构建工具。本仓库**不包含任何游戏本体资源、音乐或版权文件**，需要你自备 PC 正版游戏文件并在本地合成最终的 PSP 自制程序包。
 
