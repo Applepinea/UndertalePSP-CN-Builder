@@ -115,12 +115,9 @@ def load_external_audio(folder, log=None):
     return out
 
 
-CONFIG_JSN_DEFAULT = (
-    '{"deferDrawToAfterAllSteps":true,"debugOverlayEnabled":false,"fileSystem":{},'
-    '"controllerMappings":{"8":27,"64":40,"128":37,"16":38,"32":39,"4096":67,'
-    '"8192":88,"16384":90},"disabledObjects":[]}'
-)
-CONFIG_JSN_SWAPPED = (
+# 与官方发行包 CONFIG.JSN 一致：○ = 确认（Z），× = 取消（X）。
+# 不做成可选项——默认值搞反会让玩家以为按键坏了。
+CONFIG_JSN = (
     '{"deferDrawToAfterAllSteps":true,"debugOverlayEnabled":false,"fileSystem":{},'
     '"controllerMappings":{"8":13,"64":40,"128":37,"16":38,"32":39,"4096":67,'
     '"8192":90,"16384":88,"9":27},"disabledObjects":[]}'
@@ -128,7 +125,7 @@ CONFIG_JSN_SWAPPED = (
 LINEARFILTER_TXT = ""
 
 
-def run_preprocess(folder, swap_ox, log):
+def run_preprocess(folder, log):
     """第一步：正版 data.win -> PSP 资源，写入 PSPreprocessor/result/。"""
     if not _ensure_butterscotch():
         raise RuntimeError(
@@ -143,7 +140,6 @@ def run_preprocess(folder, swap_ox, log):
     log("找到 data.win：" + data_win)
     if credits_src:
         log("找到 credits.txt：" + credits_src)
-    log("O / X 按键交换：" + ("开启" if swap_ox else "关闭"))
 
     log("正在读取 data.win ...")
     with open(data_win, "rb") as f:
@@ -191,9 +187,8 @@ def run_preprocess(folder, swap_ox, log):
         log("未找到 SOUNDBNK.BIN：" + sbnk)
 
     # CONFIG.JSN
-    cfg = CONFIG_JSN_SWAPPED if swap_ox else CONFIG_JSN_DEFAULT
     with open(os.path.join(RESULT_DIR, "CONFIG.JSN"), "w", encoding="utf-8") as f:
-        f.write(cfg)
+        f.write(CONFIG_JSN)
     log("已写入 CONFIG.JSN")
 
     with open(os.path.join(RESULT_DIR, "linearfilter.txt"), "w", encoding="utf-8") as f:
@@ -361,8 +356,7 @@ class OneClickApp:
         self.win.resizable(False, False)
 
         self.game_var = tk.StringVar(value="")
-        self.swap_ox_var = tk.BooleanVar(value=False)
-        self.status_var = tk.StringVar(value="请选择正版《Undertale》游戏目录，然后点击「一键生成」。")
+        self.status_var = tk.StringVar(value="请选择正版《Undertale》游戏目录，然后点击「一键生成」。" )
         self._build()
 
     def _build(self):
@@ -390,9 +384,11 @@ class OneClickApp:
         ttk.Button(f1, text="浏览…", command=self.browse).pack(side="left")
 
         f2 = ttk.Frame(self.win)
-        f2.pack(fill="x", **pad)
-        ttk.Checkbutton(
-            f2, text="交换 ○ 与 × 按键映射", variable=self.swap_ox_var
+        f2.pack(fill="x", padx=14, pady=(0, 2))
+        ttk.Label(
+            f2,
+            text="按键：○ 确认 / × 取消（与官方一致）",
+            foreground="#555555",
         ).pack(side="left")
 
         btns = ttk.Frame(self.win)
@@ -453,14 +449,14 @@ class OneClickApp:
             return
         self.go_btn.configure(state="disabled")
         self.set_status("正在生成，请稍候…")
-        threading.Thread(target=self._run, args=(folder, self.swap_ox_var.get()), daemon=True).start()
+        threading.Thread(target=self._run, args=(folder,), daemon=True).start()
 
-    def _run(self, folder, swap_ox):
+    def _run(self, folder):
         try:
             self.log("=" * 52)
             self.log("【第 1 步 / 共 3 步】预处理正版游戏资源")
             self.log("=" * 52)
-            run_preprocess(folder, swap_ox, self.log)
+            run_preprocess(folder, self.log)
 
             self.log("")
             self.log("=" * 52)
@@ -498,10 +494,9 @@ class OneClickApp:
 
 
 def _cli(argv):
-    """无界面模式：--cli <游戏目录> [--swap-ox]
+    """无界面模式：--cli <游戏目录>
     供自动化测试与高级用户使用。"""
     folder = None
-    swap = False
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -509,8 +504,6 @@ def _cli(argv):
             folder = argv[i + 1]
             i += 2
             continue
-        if a == "--swap-ox":
-            swap = True
         i += 1
     if not folder:
         return False
@@ -520,7 +513,7 @@ def _cli(argv):
 
     try:
         log("【1/3】预处理")
-        run_preprocess(folder, swap, log)
+        run_preprocess(folder, log)
         log("【2/3】应用汉化补丁")
         apply_utp(RESULT_DIR, OUTPUT_DIR, PATCH_PATH, True, log)
         log("【3/3】组装成品")
