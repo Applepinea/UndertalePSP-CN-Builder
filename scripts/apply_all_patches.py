@@ -1,7 +1,6 @@
 import io
 import json
 import os
-import shutil
 import struct
 from PIL import Image, ImageDraw
 
@@ -27,7 +26,7 @@ tcount = struct.unpack_from("<I", data, txtr_off)[0]
 tptrs = struct.unpack_from(f"<{tcount}I", data, txtr_off + 4)
 
 def load_txtr(tid):
-    unk, png_off = struct.unpack_from("<II", data, tptrs[tid])
+    _unk, png_off = struct.unpack_from("<II", data, tptrs[tid])
     iend = data.find(b"IEND", png_off)
     return Image.open(io.BytesIO(data[png_off:iend+8])).convert("RGBA")
 
@@ -350,7 +349,7 @@ for font_idx, txtr_id, mt_id, targets in FONT_JOBS:
     def alloc_rect(w, h):
         global t_idx, cur_x, cur_y, row_h
         while True:
-            _, y_min, y_max = targets[t_idx]
+            _, _y_min, y_max = targets[t_idx]
             pc = pieces[targets[t_idx][0]]
             if cur_x + w + 2 > pc["pw"]:
                 cur_x = 2

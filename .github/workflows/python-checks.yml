@@ -1,0 +1,77 @@
+name: Python Checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint & Syntax Check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install ruff
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "ruff>=0.6"
+
+      # Syntax-only check: every tracked .py file must at least compile.
+      - name: Byte-compile every Python file
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files '*.py')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No Python files tracked; nothing to compile."
+            exit 0
+          fi
+          printf 'Compiling %d file(s):\n' "${#files[@]}"
+          printf '  %s\n' "${files[@]}"
+          python -m py_compile "${files[@]}"
+
+      # Real-bug rules only. Line length (E501) and other pure-style rules are
+      # intentionally NOT enforced: the reference patch script keeps long,
+      # data-heavy lines on purpose.
+      - name: Ruff lint (syntax errors, undefined names, unused code)
+        run: |
+          set -euo pipefail
+          ruff check --select E9,F63,F7,F82,F401,F811,F841 --output-format=full .
+
+      # Compliance guard: copyrighted game assets must never be committed.
+      # See .gitignore and THIRD_PARTY_NOTICES.md ("Compliance Red Lines").
+      - name: Guard against committed game assets
+        run: |
+          set -euo pipefail
+          pattern='(^|/)(data\.win|[^/]+\.(BIN|bin|PBP|exe|utp|JSN|dat|ppst))$'
+          found=0
+          while IFS= read -r f; do
+            if printf '%s' "$f" | grep -Eq "$pattern"; then
+              echo "::error file=$f::Game asset committed: $f"
+              found=1
+            fi
+          done < <(git ls-files)
+          if [ "$found" -ne 0 ]; then
+            echo "Refusing to accept game assets in the source tree."
+            exit 1
+          fi
+          echo "OK: no game assets tracked."

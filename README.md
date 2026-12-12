@@ -56,6 +56,10 @@ A local delta-patch builder for the Simplified Chinese PSP port of *Undertale*. 
 ├── generate_psp_gui.py      # Tkinter 中文图形界面 / Chinese GUI wrapper
 ├── make_cn_diff.py          # 从原版与汉化成品生成 UTP1 差量补丁 / Diff generator
 ├── 一键生成PSP版.bat         # Windows 一键启动脚本 / Windows launcher
+├── LICENSE                  # MIT（仅覆盖本仓库原创脚本）
+├── THIRD_PARTY_NOTICES.md   # 上游 AGPL-3.0 等第三方许可声明
+├── .github/workflows/
+│   └── python-checks.yml    # CI：语法检查、ruff 静态检查、资产合规守卫
 └── scripts/
     └── apply_all_patches.py # 字体、图标与 MIPS/EBOOT 底层补丁参考脚本 / Reference patch script
 ```
@@ -81,3 +85,38 @@ This project builds upon the following open-source projects, ports, and localiza
 - **《传说之下 / Undertale》原 PC 汉化组** — 简体中文文本与基础中文字库来源 (Original PC Simplified Chinese translation & glyphs)
 - **PPSSPP** — 用于 `480×272` 渲染、字库排版与按键映射测试 (Rendering & input verification)  
   https://www.ppsspp.org/
+
+---
+
+## 许可证 / License
+
+本仓库的**原创构建脚本**（`generate_psp.py`、`generate_psp_gui.py`、`make_cn_diff.py`、
+`scripts/apply_all_patches.py`、`一键生成PSP版.bat`）以 **MIT** 协议发布，详见 [LICENSE](LICENSE)。
+
+> **重要**：MIT **仅覆盖上述原创脚本**。本项目生成的 `EBOOT.PBP` 衍生自
+> **Butterscotch**（MrPowerGamerBR），采用 **AGPL-3.0**；`Butterscotch Preprocessor.exe`
+> 来自 Sérgiodev 的 PSP 移植；游戏文本与字库版权归原汉化组与 Toby Fox。
+> **分发含 `EBOOT.PBP` 的运行包时，必须遵守 AGPL-3.0 并保留完整致谢。**
+> 各组件的详细许可信息见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+The original build scripts in this repository are released under the **MIT** license
+(see [LICENSE](LICENSE)). **This does not extend to the build outputs**: `EBOOT.PBP` derives
+from **Butterscotch** (MrPowerGamerBR, **AGPL-3.0**), `Butterscotch Preprocessor.exe` comes
+from Sérgiodev's PSP port, and the game text/glyphs belong to the original translation group
+and Toby Fox. **Distributing a package containing `EBOOT.PBP` requires full AGPL-3.0
+compliance, including complete attribution.** See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+for per-component details.
+
+### 持续集成 / CI
+
+仓库配置了 GitHub Actions（`.github/workflows/python-checks.yml`），在每次 push 与 PR 时：
+
+1. 对所有受版本控制的 `.py` 文件执行 `py_compile` 语法检查（Python 3.9 / 3.12）；
+2. 运行 `ruff` 检查真实缺陷类规则（`E9, F63, F7, F82, F401, F811, F841`），不强制纯风格规则；
+3. 执行**资产合规守卫**——若 `data.win`、`*.BIN`、`*.PBP`、`*.exe`、`*.utp` 等
+   游戏本体文件被提交，CI 直接失败。
+
+Every push and pull request runs `py_compile` on all tracked `.py` files (Python 3.9/3.12),
+`ruff` on genuine-defect rules only (`E9, F63, F7, F82, F401, F811, F841`), and a
+**compliance guard** that fails the build if any game asset (`data.win`, `*.BIN`, `*.PBP`,
+`*.exe`, `*.utp`, …) is committed.
