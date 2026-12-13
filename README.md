@@ -8,14 +8,52 @@ A local delta-patch builder for the Simplified Chinese PSP port of *Undertale*. 
 
 ---
 
+## ⚠️ 机型兼容性（重要，请先确认）/ Hardware Compatibility
+
+> **本作需要 PSP 的 64 MB 内存模式（`MEMSIZE=1`）。
+> PSP-1000 只有 32 MB 内存，无法运行，请勿尝试。**
+
+| 机型 | 内存 | 是否支持 |
+|---|---|---|
+| **PSP-1000**（初代"厚机"） | 32 MB | ❌ **不支持** |
+| **PSP-2000**（Slim & Lite） | 64 MB | ✅ 支持 |
+| **PSP-3000**（Brite） | 64 MB | ✅ 支持 |
+| **PSP Go**（PSP-N1000） | 64 MB | ✅ 支持 |
+| **PSP Street**（PSP-E1000） | 64 MB | ✅ 支持 |
+| **PPSSPP**（电脑 / 手机模拟器） | — | ✅ 支持 |
+
+**不支持 PSP-1000 的原因**：本作的 PSP 移植需要一次性把大量资源载入内存，
+运行器以 64 MB 模式构建（`PARAM.SFO` 中 `MEMSIZE=1`）。PSP-1000 的 32 MB
+物理内存无法满足该模式的启动条件，会在启动阶段失败，**不是可以通过设置绕过的问题**。
+
+除此之外还需满足：
+
+- 记忆棒可用空间 **≥ 200 MB**（成品约 170 MB），格式为 **FAT32**
+- 已安装**自制固件（CFW）或 HEN**——官方系统无法运行自制程序
+- 系统版本建议 **6.60 / 6.61**（PRO / LME 系列均可）
+
+**Model summary (English)**: Requires the 64 MB PSP memory mode. **PSP-1000 is NOT
+supported** (32 MB only). PSP-2000 / 3000 / Go / E1000 and PPSSPP all work. A custom
+firmware (CFW) or HEN is required to run homebrew.
+
+---
+
 ## 使用方法 / Quick Start
 
 ### 一、准备 / Prerequisites
 
-- **正版 PC 版 Undertale v1.08**（Steam / GOG 均可）
-- **Windows 10 / 11（64 位）**
-- 磁盘空闲空间约 **500 MB**
-- 无需安装 Python，无需安装任何第三方库
+**你要准备一台能运行自制程序的 PSP**（PSP-1000 除外，见上方兼容性说明），
+以及一台 Windows 电脑用来生成。
+
+| 项目 | 要求 |
+|---|---|
+| PC 游戏 | **正版 PC 版 Undertale v1.08**（Steam / GOG 均可） |
+| 电脑系统 | Windows 10 / 11（64 位） |
+| 电脑硬盘 | 空闲 **≥ 500 MB**（中间文件 + 成品约 330 MB） |
+| PSP 机型 | **PSP-2000 / 3000 / Go / E1000**（**PSP-1000 不行**） |
+| PSP 系统 | 已装 **自制固件（CFW）或 HEN**，建议 **6.60 / 6.61** |
+| 记忆棒 | 可用 **≥ 200 MB**，**FAT32** 格式 |
+| 其他 | 无需安装 Python，无需任何第三方库 |
 
 找到游戏安装目录——即**包含 `data.win` 的那个文件夹**：
 
@@ -47,7 +85,25 @@ C:\Program Files (x86)\Steam\steamapps\common\Undertale
 
 > 压缩包内附带 **`使用说明.txt`**，包含更详细的图文步骤、常见问题与故障排查。
 
+**生成过程中的时间与空间**（实测）：
+
+| 项目 | 数值 |
+|---|---|
+| 生成耗时 | 约 **2 分钟**（预处理占绝大部分） |
+| 中间文件 `PSPreprocessor/result/` | 约 **160 MB**（生成后可删） |
+| 成品 `UNDERTALE_PSP/` | 约 **170 MB** |
+| 电脑总占用 | 建议预留 **500 MB** |
+
 ### 三、在 PSP 上运行 / Controls
+
+**安装位置**：
+
+```
+PSP-2000 / 3000 / Street : ms0:/PSP/GAME/UNDERTALE_PSP/
+PSP Go                   : ef0:/PSP/GAME/UNDERTALE_PSP/
+```
+
+放进「游戏」菜单后即可启动。**必须整个文件夹一起复制**，不能只拷 `EBOOT.PBP`。
 
 | 按键 | 功能 |
 |---|---|
@@ -152,10 +208,26 @@ patch_bubble_eboot(eboot) # bytearray，原地改；返回修改的字节数
 
 ---
 
-## 硬件要求 / Compatibility
+## 常见问题 / FAQ
 
-- **支持 / Supported**：PSP-2000、PSP-3000、PSP Go、PSP Street (E1000) 以及 PPSSPP 模拟器（需要开启 `MEMSIZE=1` 的 64 MB 内存模式）。
-- **不支持 / Not Supported**：PSP-1000（仅有 32 MB 内存，无法运行）。
+**Q：PSP-1000 能玩吗？**
+不能。32 MB 内存无法满足本作的 64 MB 模式，会在启动阶段失败，无法通过设置绕过。
+请用 PSP-2000 / 3000 / Go / E1000，或 PPSSPP。
+
+**Q：提示「游戏无法启动」/ 错误码 `80020148`？**
+多半是以下之一：
+- 用的是官方系统，没装自制固件（CFW / HEN）
+- 文件夹位置不对（应为 `ms0:/PSP/GAME/UNDERTALE_PSP/EBOOT.PBP`）
+- 复制不完整，或记忆棒不是 FAT32
+
+**Q：提示「输入的 data.win 校验不匹配」？**
+说明游戏不是 v1.08，或文件被改动过。本补丁只支持正版 PC v1.08。
+
+**Q：生成要多久？占多少空间？**
+约 2 分钟；中间文件约 160 MB，成品约 170 MB。生成后 `PSPreprocessor/result/` 可删。
+
+**Q：想批量 / 自动化生成？**
+用无界面模式：`UndertalePSP_CN_Builder.exe --cli "<游戏目录>"`。
 
 ---
 
@@ -167,19 +239,17 @@ patch_bubble_eboot(eboot) # bytearray，原地改；返回修改的字节数
 ├── generate_psp_gui.py      # 一键生成器（预处理+汉化+组装）/ One-click builder
 ├── make_cn_diff.py          # 从原版与汉化成品生成 UTP1 差量补丁 / Diff generator
 ├── 使用说明.txt              # 面向玩家的详细使用说明 / Player-facing manual
-├── scripts/
-│   ├── apply_all_patches.py   # 字库/图标/EBOOT 重建记录 / Rebuild reference script
-│   └── bubble_font.py         # 气泡字体字节码补丁（v6）/ Bubble-font bytecode patch
-└── tools/
-    ├── apply_bubble_patch.py  # v10 → v6 增量升级 / Incremental v6 upgrade
-    ├── bubble_v6_delta.json   # 该升级的差量数据 / Delta data
-    └── extract_bslib.py       # 从官方预处理器提取后端 / Extract backend
 ├── LICENSE                  # AGPL-3.0 许可证全文 / AGPL-3.0 license text
 ├── THIRD_PARTY_NOTICES.md   # 上游 AGPL-3.0 等第三方许可声明
-├── .github/workflows/
-│   └── python-checks.yml    # CI：语法检查、ruff 静态检查、资产合规守卫
-└── scripts/
-    └── apply_all_patches.py # 字体、图标与 MIPS/EBOOT 底层补丁参考脚本 / Reference patch script
+├── scripts/
+│   ├── apply_all_patches.py # 字库/图标/EBOOT 重建记录 / Rebuild reference
+│   └── bubble_font.py       # 气泡字体字节码补丁 / Bubble-font bytecode patch
+├── tools/
+│   ├── apply_bubble_patch.py # v10 → v6 增量升级 / Incremental v6 upgrade
+│   ├── bubble_v6_delta.json  # 该升级的差量数据 / Delta data
+│   └── extract_bslib.py      # 从官方预处理器提取后端 / Extract backend
+└── .github/workflows/
+    └── python-checks.yml    # CI：语法检查、ruff 静态检查、资产合规守卫
 ```
 
 注：`*.exe`、`*.PBP`、`*.utp` 等二进制文件不直接放在源码树中，请从 Releases 获取完整构建包，或使用 `make_cn_diff.py` 自行生成差量补丁。
