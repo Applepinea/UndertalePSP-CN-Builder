@@ -27,22 +27,21 @@ GameMaker 的 VM 用「链表」记录每个变量的读写位置（VARI）和�
 链表节点的编码是 next_val = (u5 << 27) | (delta & 0x07FFFFFF)，
 其中 delta 是指向下一个节点的有符号相对偏移（以字节计）。
 """
-# 现状说明（2026-12）
+# 说明（2026-12）
 # ----------------
-# scripts/apply_all_patches.py 是【重建记录】，不是可反复执行的流水线：
-#   * 第 1 段（字库重排）假设输入是【尚未重排】的 data.win；
-#   * 第 2 段（CODE[55]）假设 0x7711b4 处还是旧指令；
-#   * 第 4 段（EBOOT）假设 PBP 还是原始版。
-# 在已经打过这些补丁的 v10 成品上再跑，会在第 2 段的 assert 处停下。
+# 本模块是构建流程的一部分：由 scripts/apply_all_patches.py 在完成字库重排等
+# 前置步骤后调用，作用对象始终是从【正版 PC data.win】生成出来的工作副本。
 #
-# 本模块（bubble_font.py）与之相反：它是【幂等】的，
-# 只依赖 v10 基线的精确字节内容，可单独调用：
+# 它向 data.win 的 CODE[3184] 死区写入气泡字体补丁并重连 VARI/FUNC 链表，
+# 同时修改 EBOOT.PBP 的 3 个脚本名注册字节。两者都是原地字节修改，文件大小不变。
+#
+# 供构建脚本直接调用：
 #
 #     from bubble_font import patch_bubble_font, patch_bubble_eboot
 #     patch_bubble_font(data)   # bytearray，原地改
 #     patch_bubble_eboot(eb)    # bytearray，原地改
 #
-# 实测：对 v10 的 data.win + EBOOT 调用后，哈希精确等于 v6：
+# 校验基准（从正版构建、且已应用前置补丁时的预期结果）：
 #     data.win  8e166b2c0a299d218aa0562e7944f93abd0e076df617fb05769ad3caae1dfc54
 #     EBOOT     6abb209bb28d5f794939f6c72af98a810b11ff742e90e2f7349314688dab6d59
 import struct
@@ -50,7 +49,7 @@ import struct
 # --- 目标函数 ---------------------------------------------------------------
 TARGET_CODE_IDX = 3184          # gml_Object_obj_base_writer_Draw_0
 TARGET_CODE_NAME = "gml_Object_obj_base_writer_Draw_0"
-EXPECTED_BC_START = 0xAB3DB4    # 校验用；v10 基线里该函数的代码体起点
+EXPECTED_BC_START = 0xAB3DB4    # 校验用；正版生成的构建副本中该函数代码体起点
 
 HOOK_LEN = 0x08
 DEAD1_START_OFF = 0x15D0
@@ -245,7 +244,7 @@ class _Asm:
 
 
 def patch_bubble_font(data):
-    """原地修改 data（bytearray）。调用前 data 必须是 v10 基线。
+    """原地修改 data（bytearray）。调用前 data 必须是已完成前置步骤的构建副本。
 
     返回 (part1_bytes_used, part2_bytes_used, n_vari, n_func) 供日志输出。
     """
@@ -262,7 +261,7 @@ def patch_bubble_font(data):
     bc_start = cp + 12 + bcrel
     if bc_start != EXPECTED_BC_START:
         raise RuntimeError(
-            "CODE[%d] 代码体偏移异常：%#x（期望 %#x）。输入数据不是 v10 基线。"
+            "CODE[%d] 代码体偏移异常：%#x（期望 %#x）。输入数据不符合预期，请确认是从正版游戏生成的。"
             % (TARGET_CODE_IDX, bc_start, EXPECTED_BC_START)
         )
 
@@ -683,7 +682,7 @@ def patch_bubble_eboot(eboot):
             continue                      # 已经打过
         if actual != name:
             raise RuntimeError(
-                "EBOOT.PBP 与 v10 基线不符：偏移 %#x 期望 %r，实际 %r。"
+                "EBOOT.PBP 内容不符合预期：偏移 %#x 期望 %r，实际 %r。"
                 % (off, name, actual)
             )
         eboot[off] = EBOOT_NEW_FIRST_BYTE

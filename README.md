@@ -170,19 +170,7 @@ PSP Go                   : ef0:/PSP/GAME/UNDERTALE_PSP/
 > `CODE[3184] gml_Object_obj_base_writer_Draw_0` 的头部跳转钩子（`+0x0000..+0x0008`）
 > 与两段死区 **DEAD1**（`+0x15d0..+0x1850`，用 636/640 B）和 **DEAD2**（`+0x226c..+0x242c`，用 444/448 B），
 > 并重连受影响的 28 条 `VARI` 链表与 5 条 `FUNC` 链表。
-> 最终效果：`data.win` 与 `EBOOT.PBP` **文件大小完全不变**，可原地字节级升级。
-
-#### 从 v10 升级到 v6
-
-若你已有旧版成品，不必全部重做，直接打增量补丁：
-
-```bash
-python tools/apply_bubble_patch.py <UNDERTALE_PSP 目录>
-python tools/apply_bubble_patch.py <目录> --dry-run   # 只校验不写入
-```
-
-该工具只改 `data.win`（182 段 / 1061 字节）与 `EBOOT.PBP`（3 个单字节），
-改前会校验基线 SHA-256，不符则**拒绝执行且不写入任何文件**，改后再校验目标哈希。
+> 最终效果：`data.win` 与 `EBOOT.PBP` **文件大小完全不变**。
 
 气泡补丁的**可读逻辑**见 `scripts/bubble_font.py`，它提供两个幂等函数：
 
@@ -245,8 +233,6 @@ patch_bubble_eboot(eboot) # bytearray，原地改；返回修改的字节数
 │   ├── apply_all_patches.py # 字库/图标/EBOOT 重建记录 / Rebuild reference
 │   └── bubble_font.py       # 气泡字体字节码补丁 / Bubble-font bytecode patch
 ├── tools/
-│   ├── apply_bubble_patch.py # v10 → v6 增量升级 / Incremental v6 upgrade
-│   ├── bubble_v6_delta.json  # 该升级的差量数据 / Delta data
 │   └── extract_bslib.py      # 从官方预处理器提取后端 / Extract backend
 └── .github/workflows/
     └── python-checks.yml    # CI：语法检查、ruff 静态检查、资产合规守卫
