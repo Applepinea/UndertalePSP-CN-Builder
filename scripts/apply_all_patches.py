@@ -11,6 +11,8 @@ import os
 import struct
 from PIL import Image, ImageDraw
 
+from bubble_font import patch_bubble_font, patch_bubble_eboot
+
 GAME_DIR = "work/game"
 ORIG_DIR = "work/orig"
 
@@ -612,6 +614,15 @@ patch_mips(0x08919960, [
     0x26100001,          # 99ac: addiu $s0, $s0, 1
 ])
 
+# ---------------------------------------------------------------------------
+# 5. Bubble font: point-exact scaling + wide/narrow bubble adaptation
+#    (v6) —— 原地字节码补丁，不改变任何文件大小
+# ---------------------------------------------------------------------------
+_p1, _p2, _nv, _nf = patch_bubble_font(data)
+print(f"[bubble] DEAD1 {_p1}/640 B, DEAD2 {_p2}/448 B, "
+      f"{_nv} VARI + {_nf} FUNC chains relinked")
+_n_eb = patch_bubble_eboot(eb)
+print(f"[bubble] EBOOT script-name registrations neutralised: {_n_eb} byte(s)")
 # Update CONFIG.JSN: "8": 13 (START -> Enter/Confirm), "9": 27 (START + SELECT -> ESC/Quit)
 cm = cfg["controllerMappings"]
 cm["8"] = 13

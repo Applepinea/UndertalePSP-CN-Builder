@@ -126,6 +126,28 @@ python tools/apply_bubble_patch.py <目录> --dry-run   # 只校验不写入
 该工具只改 `data.win`（182 段 / 1061 字节）与 `EBOOT.PBP`（3 个单字节），
 改前会校验基线 SHA-256，不符则**拒绝执行且不写入任何文件**，改后再校验目标哈希。
 
+气泡补丁的**可读逻辑**见 `scripts/bubble_font.py`，它提供两个幂等函数：
+
+```python
+from bubble_font import patch_bubble_font, patch_bubble_eboot
+
+patch_bubble_font(data)   # bytearray，原地改；返回 (P1字节, P2字节, VARI数, FUNC数)
+patch_bubble_eboot(eboot) # bytearray，原地改；返回修改的字节数
+```
+
+> **关于 EBOOT 那 3 个字节**：PSP 运行器的 `.rodata` 里存着若干脚本名，由 `.text` 中的
+> 注册调用建立「名字 → 地址」映射。这些名字会**盖掉** `data.win` 里的同功能脚本，
+> 导致补丁不生效。v6 把这三个名字的首字母从 `g` 改成 `x`（`gml_…` → `xml_…`），
+> 使注册查表失败，运行器于是回落到 `data.win` 里我们改过的版本：
+>
+> ```
+> 0x13f0b6  gml_Script_scr_blcon_ofs           -> xml_…
+> 0x13f0d2  gml_Script_scr_blcon_x             -> xml_…
+> 0x14035e  gml_Object_obj_base_writer_Draw_0  -> xml_…
+> ```
+>
+> 其余 213 个 `gml_` 名字保持不变。
+
 ---
 
 ## 硬件要求 / Compatibility
@@ -143,10 +165,13 @@ python tools/apply_bubble_patch.py <目录> --dry-run   # 只校验不写入
 ├── generate_psp_gui.py      # 一键生成器（预处理+汉化+组装）/ One-click builder
 ├── make_cn_diff.py          # 从原版与汉化成品生成 UTP1 差量补丁 / Diff generator
 ├── 使用说明.txt              # 面向玩家的详细使用说明 / Player-facing manual
-├── tools/
-│   ├── apply_bubble_patch.py  # v10 → v6 气泡字体增量升级 / Incremental v6 upgrade
-│   ├── bubble_v6_delta.json   # 该升级的差量数据 / Delta data
-│   └── extract_bslib.py       # 从官方预处理器提取后端 / Extract preprocessing backend
+├── scripts/
+│   ├── apply_all_patches.py   # 字库/图标/EBOOT 重建记录 / Rebuild reference script
+│   └── bubble_font.py         # 气泡字体字节码补丁（v6）/ Bubble-font bytecode patch
+└── tools/
+    ├── apply_bubble_patch.py  # v10 → v6 增量升级 / Incremental v6 upgrade
+    ├── bubble_v6_delta.json   # 该升级的差量数据 / Delta data
+    └── extract_bslib.py       # 从官方预处理器提取后端 / Extract backend
 ├── LICENSE                  # AGPL-3.0 许可证全文 / AGPL-3.0 license text
 ├── THIRD_PARTY_NOTICES.md   # 上游 AGPL-3.0 等第三方许可声明
 ├── .github/workflows/
