@@ -76,12 +76,55 @@ C:\Program Files (x86)\Steam\steamapps\common\Undertale
 
 - **中文字库重排 / Chinese Font Repacking**：修复多组字库（`Font[1, 2, 4, 8, 9]`）跨 `512px` 纹理页的切分与显示问题。
 - **按键图标对齐 / Pixel-Aligned Button Prompts**：在对话主字体 `Font[2]` 中重绘 `7×7` 像素的 `[○]`、`[×]`、`[△]` 图标并修正垂直与水平居中偏移。
+- **气泡字体点对点缩放 / Bubble Font Pixel-Exact Scaling**：`myfont == 4` 的对话改用 `FONT[1]`（`fnt_main`），
+  设 `htextscale = vtextscale = 0.88235`，在 PSP `480×272` 上配合视口实现精确 2:1 点对点缩放（`0.5000×`），
+  并微调 `spacing × 1.12`、`vspacing × 1.15`。`myfont == 8`（Sans）/ `9`（Papyrus）保留各自原字体，但同样进入气泡适配流程。
+- **宽窄气泡差异化缩放 / Wide & Narrow Bubble Adaptation**：仅初次绘制执行一次（以 `image_xscale == 1` 为标志），
+  遍历 5 个气泡对象（`obj_blconsm` / `obj_blconwdflowey` / `obj_blconwideslave` / `OBJ_BLCON` / `obj_tblcon`）匹配当前 writer：
+  - **宽气泡** 保持 `1.0×`，不左移不放大，**修复 Flowey 与 Toriel 被气泡挡脸**；
+  - **窄气泡** 放大 `1.35×` 防止中文溢出；右尾巴窄气泡左移避开怪物；`y < 250` 时上移 `16px` 避开战斗框；
+    `x > 490` 时钳位到 `490` 防止超出 `640px` 房间右边界；
+  - 按精灵白底像素边界**精确设置内边距**（`writingx` / `writingy` / `writingxend`），逐精灵定制（详见下方说明）。
 - **摇杆映射 / Analog Stick Support**：在 `EBOOT.PBP` 中将 PSP 左摇杆（`Lx`/`Ly`）映射至十字键输入，可直接用摇杆移动。
 - **开始与退出键位 / Start & Exit Controls**：主界面补充 `[PRESS START]` 提示并将 `START` 映射为确认；保留 `START + SELECT` 组合键退出并恢复 `QUITTING.` 渐显提示（按住 `SELECT` 时不会误触发 `START` 确认）。
 - **一键生成 / One-Click Build**：把「预处理 → 汉化 → 组装」合并为单个流程。选一次游戏目录、点一次按钮，
   直接产出可玩成品；无需单独运行预处理器，也无需安装 Python 或第三方库。
 - **全中文工具界面 / Localized UI**：一键生成器界面全中文（含预处理后端），并提供命令行模式。
 - **正版差量校验 / Official-Copy Verification**：通过 `UTP1` 块级异或 + LZMA 差量补丁（`cn_patch.utp`）校验正版 `data.win` 的 SHA-256，确保输入为原版文件且输出字节级一致。
+
+### 气泡内边距明细 / Per-Sprite Padding
+
+按精灵编号定制（`wy`/`wx`/`wxe` 分别对应 `writingy`/`writingx+…`/`writingxend−…`）：
+
+| SPRT | 偏移 |
+|---|---|
+| 38 | `wy=+12`, `wx=+38`, `wxe=-12` |
+| 39 | `wy=+12`, `wx=+12`, `wxe=-38` |
+| 37 | `wy=+12`, `wx=+34`, `wxe=-10` |
+| 36 | `wy=+30`, `wx=+32`, `wxe=-32` |
+| 33 | `wy=+10`, `wx=+12`, `wxe=-12` |
+| 34 | `wy=+22`, `wx=+12`, `wxe=-12` |
+| 31, 32 | `wy=+6`, `wx=+14`, `wxe=-14` |
+| 29, 30 | `wy=+10`, `wx=+10`, `wxe=-26` |
+| 26, 27, 28, 35 | `wy=+10`, `wx=+26`, `wxe=-10` |
+
+> **实现方式 / How it is implemented**：不新增也不迁移任何区段。利用
+> `CODE[3184] gml_Object_obj_base_writer_Draw_0` 的头部跳转钩子（`+0x0000..+0x0008`）
+> 与两段死区 **DEAD1**（`+0x15d0..+0x1850`，用 636/640 B）和 **DEAD2**（`+0x226c..+0x242c`，用 444/448 B），
+> 并重连受影响的 28 条 `VARI` 链表与 5 条 `FUNC` 链表。
+> 最终效果：`data.win` 与 `EBOOT.PBP` **文件大小完全不变**，可原地字节级升级。
+
+#### 从 v10 升级到 v6
+
+若你已有旧版成品，不必全部重做，直接打增量补丁：
+
+```bash
+python tools/apply_bubble_patch.py <UNDERTALE_PSP 目录>
+python tools/apply_bubble_patch.py <目录> --dry-run   # 只校验不写入
+```
+
+该工具只改 `data.win`（182 段 / 1061 字节）与 `EBOOT.PBP`（3 个单字节），
+改前会校验基线 SHA-256，不符则**拒绝执行且不写入任何文件**，改后再校验目标哈希。
 
 ---
 
@@ -100,6 +143,10 @@ C:\Program Files (x86)\Steam\steamapps\common\Undertale
 ├── generate_psp_gui.py      # 一键生成器（预处理+汉化+组装）/ One-click builder
 ├── make_cn_diff.py          # 从原版与汉化成品生成 UTP1 差量补丁 / Diff generator
 ├── 使用说明.txt              # 面向玩家的详细使用说明 / Player-facing manual
+├── tools/
+│   ├── apply_bubble_patch.py  # v10 → v6 气泡字体增量升级 / Incremental v6 upgrade
+│   ├── bubble_v6_delta.json   # 该升级的差量数据 / Delta data
+│   └── extract_bslib.py       # 从官方预处理器提取后端 / Extract preprocessing backend
 ├── LICENSE                  # AGPL-3.0 许可证全文 / AGPL-3.0 license text
 ├── THIRD_PARTY_NOTICES.md   # 上游 AGPL-3.0 等第三方许可声明
 ├── .github/workflows/
