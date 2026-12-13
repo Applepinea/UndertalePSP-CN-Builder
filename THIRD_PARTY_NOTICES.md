@@ -3,7 +3,7 @@
 **本仓库整体以 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）发布。**
 
 本仓库包含的所有原创构建脚本（`generate_psp.py`、`generate_psp_gui.py`、`make_cn_diff.py`、
-`scripts/apply_all_patches.py`、`一键生成PSP版.bat`）与上游 **Butterscotch** 保持一致，
+`scripts/apply_all_patches.py`、`scripts/bubble_font.py`、`tools/*.py`）与上游 **Butterscotch** 保持一致，
 统一采用 **AGPL-3.0**，而非单独的宽松许可。这样做的目的是让整个工具链（脚本 + 运行器 +
 预处理流程）处于**同一许可证**之下，避免原创脚本与衍生运行器之间出现许可边界争议。
 

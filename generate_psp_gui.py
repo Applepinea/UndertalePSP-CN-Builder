@@ -26,6 +26,12 @@ import traceback
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
 # --------------------------------------------------------------------------
+# 版本
+# --------------------------------------------------------------------------
+APP_VERSION = "0.2.0"
+
+
+# --------------------------------------------------------------------------
 # 路径
 # --------------------------------------------------------------------------
 def _app_dir():
@@ -351,7 +357,7 @@ def assemble(out_dir, log):
 class OneClickApp:
     def __init__(self, root):
         self.win = root
-        self.win.title("《传说之下》PSP 汉化修复版 一键生成器")
+        self.win.title("《传说之下》PSP 汉化修复版 一键生成器  v" + APP_VERSION)
         self.win.geometry("720x560")
         self.win.resizable(False, False)
 
@@ -373,6 +379,13 @@ class OneClickApp:
             text="选择正版 PC 版《Undertale》v1.08 的游戏根目录（内含 data.win），\n"
             "程序会自动完成「预处理 → 汉化 → 组装」全过程。",
             justify="left",
+        ).pack(anchor="w", padx=16, pady=(0, 4))
+
+        ttk.Label(
+            self.win,
+            text="版本 v" + APP_VERSION + "  ·  含气泡字体与宽窄气泡修复",
+            foreground="#777777",
+            font=("Microsoft YaHei UI", 9),
         ).pack(anchor="w", padx=16, pady=(0, 8))
 
         f1 = ttk.Frame(self.win)
