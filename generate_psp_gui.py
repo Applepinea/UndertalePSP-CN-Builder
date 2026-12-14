@@ -28,7 +28,7 @@ from tkinter import filedialog, messagebox, scrolledtext, ttk
 # --------------------------------------------------------------------------
 # 版本
 # --------------------------------------------------------------------------
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 
 
 # --------------------------------------------------------------------------
@@ -340,6 +340,30 @@ def assemble(out_dir, log):
         else:
             log("警告：缺少 " + extra + "，生成的包将无法在 PSP 上运行")
 
+    with open(os.path.join(out_dir, "linearfilter.txt"), "wb") as f:
+        pass
+    copied.append("linearfilter.txt")
+    log("已写入 linearfilter.txt (0 字节)")
+
+    scripts_dir = os.path.join(APP_DIR, "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from heart_2x2 import patch_heart_2x2
+    atlas_p = os.path.join(out_dir, "ATLAS.BIN")
+    tex_p = os.path.join(out_dir, "TEXTURES.BIN")
+    if os.path.isfile(atlas_p) and os.path.isfile(tex_p):
+        with open(atlas_p, "rb") as f:
+            _atlas = bytearray(f.read())
+        with open(tex_p, "rb") as f:
+            _tex = bytearray(f.read())
+        _nh = patch_heart_2x2(_atlas, _tex)
+        if _nh:
+            with open(atlas_p, "wb") as f:
+                f.write(_atlas)
+            with open(tex_p, "wb") as f:
+                f.write(_tex)
+            log("已应用 2x2 对称心形贴图 (" + str(_nh) + " 个 TPAG)")
+
     for fn in os.listdir(RESULT_DIR):
         if fn.startswith("."):
             continue  # skip .gitkeep / hidden placeholders
@@ -383,7 +407,7 @@ class OneClickApp:
 
         ttk.Label(
             self.win,
-            text="版本 v" + APP_VERSION + "  ·  含气泡字体与宽窄气泡修复",
+            text="版本 v" + APP_VERSION + "  ·  含锐利文字、1:1 无裁剪气泡与 0 字节 linearfilter.txt",
             foreground="#777777",
             font=("Microsoft YaHei UI", 9),
         ).pack(anchor="w", padx=16, pady=(0, 8))

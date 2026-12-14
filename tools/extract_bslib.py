@@ -63,7 +63,7 @@ def main():
     magic = importlib.util.MAGIC_NUMBER
     os.makedirs(args.out, exist_ok=True)
     n = 0
-    for name, (typ, pos, ln) in [(x[0], x[1]) for x in toc]:
+    for name, (_typ, pos, ln) in [(x[0], x[1]) for x in toc]:
         if not name.startswith("butterscotch"):
             continue
         blob = zlib.decompress(raw[pos : pos + ln])

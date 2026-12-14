@@ -12,6 +12,8 @@ import struct
 from PIL import Image, ImageDraw
 
 from bubble_font import patch_bubble_font, patch_bubble_eboot
+from eboot_sharp_bubble import patch_eboot_sharp_bubble
+from heart_2x2 import patch_heart_2x2
 
 GAME_DIR = "work/game"
 ORIG_DIR = "work/orig"
@@ -623,6 +625,10 @@ print(f"[bubble] DEAD1 {_p1}/640 B, DEAD2 {_p2}/448 B, "
       f"{_nv} VARI + {_nf} FUNC chains relinked")
 _n_eb = patch_bubble_eboot(eb)
 print(f"[bubble] EBOOT script-name registrations neutralised: {_n_eb} byte(s)")
+_n_cave = patch_eboot_sharp_bubble(eb)
+print(f"[sharp-bubble] EBOOT code cave injected: {_n_cave} byte(s)")
+_n_hearts = patch_heart_2x2(atlas, new_texbin)
+print(f"[heart-2x2] 16x16 symmetrical heart TPAGs patched: {_n_hearts}")
 # Update CONFIG.JSN: "8": 13 (START -> Enter/Confirm), "9": 27 (START + SELECT -> ESC/Quit)
 cm = cfg["controllerMappings"]
 cm["8"] = 13
@@ -638,5 +644,7 @@ with open(os.path.join(GAME_DIR, "EBOOT.PBP"), "wb") as f:
     f.write(eb)
 with open(os.path.join(GAME_DIR, "CONFIG.JSN"), "w", encoding="utf-8") as f:
     json.dump(cfg, f, separators=(",", ":"))
+with open(os.path.join(GAME_DIR, "linearfilter.txt"), "wb") as f:
+    pass
 
 print("All patches applied successfully!")

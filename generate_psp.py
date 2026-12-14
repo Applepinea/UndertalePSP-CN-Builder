@@ -143,12 +143,36 @@ def main():
 
     apply_utp(args.base_dir, args.out_dir, args.patch, verify_base_hash=not args.skip_hash_check)
 
-    # Copy cn EBOOT.PBP, CONFIG.JSN, and any extra files from base_dir (like SOUNDBNK.BIN, credits.txt, etc.)
+    scripts_dir = os.path.join(root, "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from heart_2x2 import patch_heart_2x2
+    atlas_p = os.path.join(args.out_dir, "ATLAS.BIN")
+    tex_p = os.path.join(args.out_dir, "TEXTURES.BIN")
+    if os.path.isfile(atlas_p) and os.path.isfile(tex_p):
+        with open(atlas_p, "rb") as f:
+            _atlas = bytearray(f.read())
+        with open(tex_p, "rb") as f:
+            _tex = bytearray(f.read())
+        _nh = patch_heart_2x2(_atlas, _tex)
+        if _nh:
+            with open(atlas_p, "wb") as f:
+                f.write(_atlas)
+            with open(tex_p, "wb") as f:
+                f.write(_tex)
+            print(f"[OK] heart_2x2 ({_nh} TPAGs)")
+
+    # Copy cn EBOOT.PBP, CONFIG.JSN, write 0-byte linearfilter.txt (GU_NEAREST for UI/sprites),
+    # and copy any remaining extra files from base_dir (like SOUNDBNK.BIN, credits.txt, etc.)
     for extra in ["EBOOT.PBP", "CONFIG.JSN"]:
         src = os.path.join(root, extra)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(args.out_dir, extra))
             print(f"[OK] {extra}")
+
+    with open(os.path.join(args.out_dir, "linearfilter.txt"), "wb") as f:
+        pass
+    print("[OK] linearfilter.txt (0 bytes)")
 
     for fn in os.listdir(args.base_dir):
         dst = os.path.join(args.out_dir, fn)
