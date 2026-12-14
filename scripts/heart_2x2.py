@@ -4,12 +4,13 @@
 # This file is part of the Undertale PSP Simplified Chinese builder,
 # distributed under the GNU Affero General Public License v3.0 or later.
 # See the LICENSE file at the repository root for the full text.
-"""将战斗 16×16 心形贴图重绘为严格 2×2 对齐的对称像素画。
+"""将战斗 16×16 心形及小尺寸战斗贴图重绘为严格 2×2 对齐的对称像素画。
 
-原版 16×16 心形（spr_heart 等）在 640×480 战斗房间内按 0.5× 缩小至 8×8 时，
-由于原图顶部心耳为 7px 奇数宽度，在 GU_NEAREST 下会出现左右不对称。
-本模块把 ATLAS.BIN / TEXTURES.BIN 中全部 46 个 16×16 战斗心形 TPAG
-替换为严格 2×2 块对齐的 8×8 对称心形，使 0.5× 点采样既锐利又完全对称。
+原版 16×16 心形（spr_heart 等）及部分小尺寸弹幕/图标在 640×480 战斗房间内按 0.5×
+缩小渲染时，由于奇数宽/高或非 2×2 对齐笔画，在 GU_NEAREST 下会出现左右不对称或
+笔画缺失。本模块把 ATLAS.BIN / TEXTURES.BIN 中全部 46 个 16×16 战斗心形 TPAG
+以及 12 个高/中感知度小尺寸战斗贴图 TPAG 替换为严格 2×2 块对齐的对称像素画，
+使 0.5× 点采样既锐利又完全对称。
 
 用法::
 
@@ -37,6 +38,122 @@ HEART_TPAG_IDS = (
     1695, 1697, 2149, 2152, 4872, 4875, 5062, 5176, 5179, 5401, 5403,
     5406, 5407, 5412, 5415, 5648, 5689, 5690, 5874,
 )
+
+# 小尺寸战斗/UI 贴图 2×2 块对齐重绘表：
+# tpag_id -> (pw, ph, fg_idx, mid_idx, pattern_0_5x)
+SMALL_SPRITE_SPECS = {
+    # 1. 高感知度
+    134: (  # spr_heartsmall (9x9 -> 4x4)
+        9, 9, 15, 0,
+        [
+            "#..#",
+            "####",
+            "####",
+            ".##.",
+        ],
+    ),
+    503: (  # spr_smheartbullet (12x12 -> 6x6)
+        12, 12, 14, 0,
+        [
+            ".#..#.",
+            "######",
+            "######",
+            "######",
+            ".####.",
+            "..##..",
+        ],
+    ),
+    250: (  # spr_smheartbulletb (12x12 -> 6x6)
+        12, 12, 1, 0,
+        [
+            ".#..#.",
+            "######",
+            "######",
+            "######",
+            ".####.",
+            "..##..",
+        ],
+    ),
+    216: (  # spr_circlebullet_noc (8x8 -> 4x4)
+        8, 8, 14, 0,
+        [
+            ".##.",
+            "#..#",
+            "#..#",
+            ".##.",
+        ],
+    ),
+    139: (  # spr_bulletsm (6x6 -> 3x3)
+        6, 6, 15, 1,
+        [
+            "+#+",
+            "###",
+            "+#+",
+        ],
+    ),
+    # 2. 中等感知度
+    2137: (  # spr_s_bonebul_top (10x6 -> 5x3)
+        10, 6, 14, 0,
+        [
+            "##.##",
+            "#####",
+            ".###.",
+        ],
+    ),
+    1476: (  # spr_s_bonebul_bottom (10x6 -> 5x3)
+        10, 6, 14, 0,
+        [
+            ".###.",
+            "#####",
+            "##.##",
+        ],
+    ),
+    429: (  # spr_flybullet_0 (8x6 -> 4x3)
+        8, 6, 15, 1,
+        [
+            "#..#",
+            ".##.",
+            ".++.",
+        ],
+    ),
+    430: (  # spr_flybullet_1 (8x4 -> 4x2)
+        8, 4, 15, 1,
+        [
+            "####",
+            ".++.",
+        ],
+    ),
+    977: (  # spr_tinyspider_0 (7x5 -> 3x2)
+        7, 5, 14, 0,
+        [
+            "###",
+            "#.#",
+        ],
+    ),
+    1042: (  # spr_xbullet (16x16 -> 8x8)
+        16, 16, 14, 0,
+        [
+            "##....##",
+            "###..###",
+            ".######.",
+            "..####..",
+            "..####..",
+            ".######.",
+            "###..###",
+            "##....##",
+        ],
+    ),
+    337: (  # spr_winkstar (11x11 -> 5x5)
+        11, 11, 14, 0,
+        [
+            "..#..",
+            "#####",
+            ".###.",
+            ".#.#.",
+            "#...#",
+        ],
+    ),
+}
 
 
 def _decode_atlas_rle(texbin: bytes, off: int):
@@ -78,10 +195,45 @@ def _set_pixel_4bpp(raw: bytearray, x: int, y: int, val: int) -> None:
         raw[idx] = (raw[idx] & 0xF0) | (val & 0x0F)
 
 
-def patch_heart_2x2(atlas: bytearray, texbin: bytearray) -> int:
-    """原地将 ATLAS.BIN + TEXTURES.BIN 中的 16×16 心形替换为 2×2 对称心形。
+def _apply_pattern_2x2(
+    raw: bytearray,
+    ax: int,
+    ay: int,
+    pw: int,
+    ph: int,
+    pattern: list[str],
+    fg_idx: int,
+    mid_idx: int,
+) -> bool:
+    th = len(pattern)
+    tw = len(pattern[0])
+    char_map = {"#": fg_idx, "+": mid_idx, ".": 0}
 
-    返回实际修改的 TPAG 数量；若均已是 2×2 对称心形则返回 0。
+    already_ok = True
+    for y in range(ph):
+        row_pat = pattern[min(y >> 1, th - 1)]
+        for x in range(pw):
+            want = char_map[row_pat[min(x >> 1, tw - 1)]]
+            if _get_pixel_4bpp(raw, ax + x, ay + y) != want:
+                already_ok = False
+                break
+        if not already_ok:
+            break
+    if already_ok:
+        return False
+
+    for y in range(ph):
+        row_pat = pattern[min(y >> 1, th - 1)]
+        for x in range(pw):
+            want = char_map[row_pat[min(x >> 1, tw - 1)]]
+            _set_pixel_4bpp(raw, ax + x, ay + y, want)
+    return True
+
+
+def patch_heart_2x2(atlas: bytearray, texbin: bytearray) -> int:
+    """原地将 ATLAS.BIN + TEXTURES.BIN 中的 16×16 心形及小尺寸战斗贴图替换为 2×2 对称像素画。
+
+    返回实际修改的 TPAG 数量；若均已是 2×2 对称像素画则返回 0。
     """
     _ver, n_tpag, _n_tile, n_atlas, _n_mt_tpag, _n_mt_tile = struct.unpack_from("<BHHHHH", atlas, 0)
     atlas_offsets = list(struct.unpack_from(f"<{n_atlas}I", atlas, 11))
@@ -116,27 +268,25 @@ def patch_heart_2x2(atlas: bytearray, texbin: bytearray) -> int:
         if color_idx == 0:
             continue
 
-        # 检查是否已与目标 2×2 心形一致
-        already_ok = True
-        for y in range(16):
-            row_pat = _HEART_8X8[y >> 1]
-            for x in range(16):
-                want = color_idx if row_pat[x >> 1] == "#" else 0
-                if _get_pixel_4bpp(raw, ax + x, ay + y) != want:
-                    already_ok = False
-                    break
-            if not already_ok:
-                break
-        if already_ok:
-            continue
+        if _apply_pattern_2x2(raw, ax, ay, 16, 16, _HEART_8X8, color_idx, 0):
+            modified_aids.add(aid)
+            changed_tpags += 1
 
-        for y in range(16):
-            row_pat = _HEART_8X8[y >> 1]
-            for x in range(16):
-                want = color_idx if row_pat[x >> 1] == "#" else 0
-                _set_pixel_4bpp(raw, ax + x, ay + y, want)
-        modified_aids.add(aid)
-        changed_tpags += 1
+    for ti, (exp_w, exp_h, fg_idx, mid_idx, pattern) in SMALL_SPRITE_SPECS.items():
+        if ti >= n_tpag:
+            continue
+        aid, ax, ay, pw, ph, _tx, _ty, _bw, _bh, _clut, bpp = struct.unpack_from(
+            "<HHHHHHHHHHB", atlas, tpag_base + ti * 21
+        )
+        if pw != exp_w or ph != exp_h or bpp != 4:
+            continue
+        if aid not in decoded:
+            decoded[aid] = _decode_atlas_rle(texbin, atlas_offsets[aid])
+        _hdr, raw = decoded[aid]
+
+        if _apply_pattern_2x2(raw, ax, ay, pw, ph, pattern, fg_idx, mid_idx):
+            modified_aids.add(aid)
+            changed_tpags += 1
 
     if not modified_aids:
         return 0
