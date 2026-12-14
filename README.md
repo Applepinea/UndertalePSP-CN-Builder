@@ -64,7 +64,7 @@ C:\Program Files (x86)\Steam\steamapps\common\Undertale
 
 ### 二、生成 / Build
 
-1. 从 **Releases** 下载 `undertale_psp_cn_builder_ready.zip`，**完整解压**到一个文件夹
+1. 从 **Releases** 下载 `undertale_psp_cn_builder.zip`，**完整解压**到一个文件夹
    （不要直接在压缩包里双击运行）
 
 2. 双击 **`UndertalePSP_CN_Builder.exe`**
@@ -120,7 +120,7 @@ PSP Go                   : ef0:/PSP/GAME/UNDERTALE_PSP/
 
 ### For English Users
 
-1. Download `undertale_psp_cn_builder_ready.zip` from **Releases** and extract it fully.
+1. Download `undertale_psp_cn_builder.zip` from **Releases** and extract it fully.
 2. Run **`UndertalePSP_CN_Builder.exe`**.
 3. Click **Browse…** and select the root folder of your **legal PC v1.08 *Undertale*** copy (the one containing `data.win`).
 4. Click **一键生成** and wait ~2 minutes. The tool preprocesses, applies the Chinese patch, and assembles the final `UNDERTALE_PSP/` in one pass.

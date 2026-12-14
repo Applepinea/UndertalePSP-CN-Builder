@@ -14,6 +14,31 @@ import json
 import lzma
 import os
 import struct
+import sys
+
+AUX_FILES = ["ATLAS.BIN", "TEXTURES.BIN", "CLUT4.BIN", "CLUT8.BIN"]
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def preprocess_clean_base(base_win_path: str, bslib_dir: str, replacement_dir: str) -> dict:
+    """Run the bundled butterscotch backend on the clean data.win, in memory.
+
+    The builder recomputes these files on the user's machine and checks them
+    against base_sha256, so the patch base must come from exactly this code
+    path, never from a result/ folder that may have been overwritten later.
+    """
+    sys.path.insert(0, bslib_dir)
+    import butterscotch
+
+    with open(base_win_path, "rb") as f:
+        data = f.read()
+    replacements = {}
+    if os.path.isdir(replacement_dir):
+        replacements = butterscotch.load_replacements(replacement_dir, log=lambda _m: None)
+    r = butterscotch.process_data_win(data, log=lambda _m: None, replacements=replacements,
+                                      external_audio_files={})
+    return {"ATLAS.BIN": r.atlas_bin, "TEXTURES.BIN": r.textures_bin,
+            "CLUT4.BIN": r.clut4_bin, "CLUT8.BIN": r.clut8_bin}
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -48,6 +73,11 @@ def main():
     ap.add_argument("--base-dir", required=True, help="Official PSPreprocessor/result directory")
     ap.add_argument("--target-dir", required=True, help="Finished cn PSP build directory")
     ap.add_argument("--out", default="patch/cn_patch.utp", help="Output .utp patch path")
+    ap.add_argument("--bslib", default=os.path.join(HERE, "bslib"),
+                    help="bslib/ used by the builder; base aux files are regenerated with it")
+    ap.add_argument("--replacement-dir", default=os.path.join(HERE, "PSPreprocessor", "replacement"))
+    ap.add_argument("--trust-base-dir", action="store_true",
+                    help="Use ATLAS/TEXTURES/CLUT files from --base-dir as-is (old behaviour)")
     args = ap.parse_args()
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
@@ -110,7 +140,11 @@ def main():
             })
 
     # 2. Process auxiliary binary files produced by PSPreprocessor
-    for fn in ["ATLAS.BIN", "TEXTURES.BIN", "CLUT4.BIN", "CLUT8.BIN"]:
+    clean_base = None
+    if not args.trust_base_dir:
+        print("Regenerating base ATLAS/TEXTURES/CLUT from clean data.win with bslib ...")
+        clean_base = preprocess_clean_base(base_win_path, args.bslib, args.replacement_dir)
+    for fn in AUX_FILES:
         bp = os.path.join(args.base_dir, fn)
         tp = os.path.join(args.target_dir, fn)
         if not os.path.exists(tp):
@@ -119,7 +153,16 @@ def main():
             t_data = f.read()
         t_hash = sha256_bytes(t_data)
         b_data = None
-        if os.path.exists(bp):
+        if clean_base is not None:
+            b_data = clean_base[fn]
+            if os.path.exists(bp):
+                with open(bp, "rb") as f:
+                    on_disk = f.read()
+                if on_disk != b_data:
+                    print(f"WARNING: {bp} is not the clean bslib output "
+                          f"({sha256_bytes(on_disk)[:12]} != {sha256_bytes(b_data)[:12]}); "
+                          "using the regenerated file as base")
+        elif os.path.exists(bp):
             with open(bp, "rb") as f:
                 b_data = f.read()
         b_hash = sha256_bytes(b_data) if b_data is not None else None
