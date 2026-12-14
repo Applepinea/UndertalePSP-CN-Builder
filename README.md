@@ -1,6 +1,6 @@
 # Undertale PSP 简体中文版生成器 / Undertale PSP Chinese Patcher
 
-**当前版本 / Current version: v0.3.1** —— 锐利点对点文字渲染、1:1 无裁剪对话气泡与 0 字节 `linearfilter.txt`。
+**当前版本 / Current version: v0.3.2** —— 修复 v0.3.1 汉化补丁的 CLUT 校验失败与颜色错乱；锐利点对点文字渲染、1:1 无裁剪对话气泡与 0 字节 `linearfilter.txt`。
 
 一个用于本地生成《传说之下 / Undertale》PSP 简体中文版的差量构建工具。本仓库**不包含任何游戏本体资源、音乐或版权文件**，需要你自备 PC 正版游戏文件并在本地合成最终的 PSP 自制程序包。
 
