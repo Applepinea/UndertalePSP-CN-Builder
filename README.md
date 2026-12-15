@@ -1,6 +1,6 @@
 # Undertale PSP 简体中文版生成器 / Undertale PSP Chinese Patcher
 
-**当前版本 / Current version: v0.3.2** —— 修复 v0.3.1 汉化补丁的 CLUT 校验失败与颜色错乱；锐利点对点文字渲染、1:1 无裁剪对话气泡与 0 字节 `linearfilter.txt`。
+**当前版本 / Current version: v0.3.3** —— 心形和小弹幕按 PC 原版朝向与形状重画；对话气泡不再压住战斗框、不再贴屏幕右边；补译 62 条遗漏的英文；锐利点对点文字渲染与 0 字节 `linearfilter.txt`。
 
 一个用于本地生成《传说之下 / Undertale》PSP 简体中文版的差量构建工具。本仓库**不包含任何游戏本体资源、音乐或版权文件**，需要你自备 PC 正版游戏文件并在本地合成最终的 PSP 自制程序包。
 
@@ -137,11 +137,11 @@ PSP Go                   : ef0:/PSP/GAME/UNDERTALE_PSP/
 - **锐利文字与 1:1 无裁剪对话气泡 / Sharp Text & 1:1 Unclipped Speech Bubbles**（`scripts/eboot_sharp_bubble.py`）：
   保持 `320×240`（`0.5×`）整数视口不变，向 `EBOOT.PBP` 注入 4 KB MIPS 代码洞（`PH[3]`，`0x08a52000`）：
   - 全局非气泡文字（含黄色/彩色 `FONT[2]`）强制使用 `GU_NEAREST`（`0x088e8920 = move $s1, $zero`），彻底消除彩色文字发虚；
-  - 战斗/过场气泡（`blcon`）按 `1:1` 比例放大（右边界钳位至 `480px`，底边界钳位至 `272px`）并临时放开 `sceGuScissor(0, 0, 480, 272)`，气泡不再被 `320×240` 视口裁剪；
+  - 战斗/过场气泡（`blcon`）按 `1:1` 比例放大（右边界钳位至 `472px`，离屏幕右边留 `8px`；放大后的底边不超过 `max(原始底边, 138px)`，超出就整体上移，不压默认位置的战斗框，顶边至少留 `4px`）并临时放开 `sceGuScissor(0, 0, 480, 272)`，气泡不再被 `320×240` 视口裁剪；
   - 气泡内文字同步放大并仅在气泡内部启用 `GU_LINEAR`，防止中文 1px 细笔画在非整数放大倍率下断线；
   - 输出 0 字节 `linearfilter.txt` 清空原版纹理线性过滤名单，使战斗按钮与 UI 精灵保持锐利；
   - `hook_snap_x` / `hook_snap_y`（`0x088e41dc` / `0x088e4248`）：在 `angle == 0` 时将最终 PSP 屏幕左上角 `min(sx0, sx1)` / `min(sy0, sy1)` 对齐至整数像素并保持宽高不变（兼容负缩放翻转精灵），彻底修复 `0.5×` 视口下战斗「行动」「物品」按钮缺边与战斗框边角突出问题；
-  - **2×2 对称战斗心形（`scripts/heart_2x2.py`）**：将 `ATLAS.BIN` / `TEXTURES.BIN` 中全部 40 个 `16×16` 战斗心形 `TPAG` 重绘为严格 `2×2` 块对齐的 `8×8` 对称心形，在 `GU_NEAREST` 下既锐利又完全对称不变形。
+  - **2×2 对称战斗心形（`scripts/heart_2x2.py`）**：将 `ATLAS.BIN` / `TEXTURES.BIN` 中 43 个 `16×16` 战斗心形 `TPAG` 重绘为严格 `2×2` 块对齐的 `8×8` 对称心形，在 `GU_NEAREST` 下既锐利又完全对称不变形。倒置、朝左、朝右的心形（白色怪物灵魂、蓝心、黄心等）按 PC 原图朝向旋转或翻转模板；十字弹、眨眼星等小弹幕按原图轮廓重画。
 - **气泡字体点对点缩放 / Bubble Font Pixel-Exact Scaling**：`myfont == 4` 的对话改用 `FONT[1]`（`fnt_main`），
   设 `htextscale = vtextscale = 0.88235`，在 PSP `480×272` 上配合视口实现精确 2:1 点对点缩放（`0.5000×`），
   并微调 `spacing × 1.12`、`vspacing × 1.15`。`myfont == 8`（Sans）/ `9`（Papyrus）保留各自原字体，但同样进入气泡适配流程。
@@ -240,6 +240,7 @@ patch_bubble_eboot(eboot) # bytearray，原地改；返回修改的字节数
 ├── scripts/
 │   ├── apply_all_patches.py # 字库/图标/EBOOT 重建记录 / Rebuild reference
 │   ├── bubble_font.py       # 气泡字体字节码补丁 / Bubble-font bytecode patch
+│   ├── cn_text_fixes.py     # 中文 data.win 遗漏英文补译（生成补丁前使用）/ Missing CN strings
 │   ├── eboot_sharp_bubble.py # 锐利文字与 1:1 无裁剪气泡 EBOOT 代码洞 / Sharp text & unclipped bubble
 │   └── heart_2x2.py          # 2×2 对称战斗心形贴图补丁 / 2x2 symmetrical heart sprites
 ├── tools/

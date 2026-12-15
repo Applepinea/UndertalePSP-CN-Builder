@@ -12,8 +12,9 @@ MIPS 代码洞（PH[3]，vaddr=0x08a52000，RW 数据区 0x08a53000），实现�
 1. 全局非气泡文字（含黄色/彩色 FONT[2]）强制使用 ``GU_NEAREST``（``0x088e8920 = move $s1, $zero``），
    消除彩色文字发虚与边缘重影；
 2. 战斗/过场对话气泡（``blcon``）按 1:1 比例放大（``boost = 1.0 / vsx``，右边界钳位至
-   ``480px``，底边界钳位至 ``272px``）并临时放开 ``sceGuScissor(0, 0, 480, 272)``，
-   使气泡不再被 320×240 视口裁剪；
+   ``472px``，即离屏幕右边留 8px）。放大后的底边不超过 ``max(原始底边, 138px)``，
+   超出就整体上移，这样气泡不会压住默认位置的战斗框（顶边 y=141），顶边至少留 4px；
+   同时临时放开 ``sceGuScissor(0, 0, 480, 272)``，使气泡不再被 320×240 视口裁剪；
 3. 气泡内文字同步按气泡倍率放大，并仅在气泡内部启用 ``GU_LINEAR``（``$s1 = 1``）
    防止中文 1px 细笔画在非整数放大倍率下断线；
 4. 在 ``hook_draw_text`` 中从 ``$a0`` 备份原始 scissor 矩形至 ``DATA+0x120..0x12c``，
@@ -202,7 +203,8 @@ def _jal_enc(target):
 def patch_eboot_sharp_bubble(eb: bytearray) -> int:
     """原地为 EBOOT.PBP 注入锐利文字 + 1:1 无裁剪气泡代码洞。
 
-    返回写入的 MIPS 代码洞字节数；若已打过本补丁则返回 0。
+    返回写入的 MIPS 代码洞字节数；若已是当前版本则返回 0。
+    已打过旧版本本补丁的 EBOOT 会被原地升级到当前版本。
     """
     offs = list(struct.unpack_from("<8I", eb, 8))
     elf_start, elf_end = offs[6], offs[7]
@@ -220,9 +222,9 @@ def patch_eboot_sharp_bubble(eb: bytearray) -> int:
 
     e_phoff = struct.unpack_from("<I", elf, 28)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", elf, 42)
-    if e_phnum == 4 and read_w(0x088E8920) == 0x00008821 and read_w(0x088DF4F4) == _j_enc(0x08A52000):
-        return 0
-    assert e_phnum == 3, f"Unexpected ELF program header count: {e_phnum}"
+    # 已打过旧版本补丁的 EBOOT：原地换成当前版本的代码洞（升级路径）
+    upgrade = e_phnum == 4 and read_w(0x088E8920) == 0x00008821 and read_w(0x088DF4F4) == _j_enc(0x08A52000)
+    assert upgrade or e_phnum == 3, f"Unexpected ELF program header count: {e_phnum}"
 
     # 强制非气泡文字（含黄色/彩色 FONT[2]）使用 GU_NEAREST（$s1 = 0）
     patch_w(0x088E8920, 0x00008821)  # move $s1, $zero
@@ -364,7 +366,7 @@ def patch_eboot_sharp_bubble(eb: bytearray) -> int:
 
     a.lwc1("$f16", 0x04, "$t0")  # 1.0
     a.div_s("$f17", "$f16", "$f6")
-    a.lwc1("$f18", 0x08, "$t0")  # 480.0
+    a.lwc1("$f18", 0x08, "$t0")  # 472.0（右侧留 8px）
     a.mul_s("$f0", "$f13", "$f17")
     a.add_s("$f0", "$f12", "$f0")
     a.c_lt_s("$f18", "$f0")
@@ -381,17 +383,35 @@ def patch_eboot_sharp_bubble(eb: bytearray) -> int:
     a.mov_s("$f17", "$f16")
     a.label("ds_boost_min_ok")
 
+    # 纵向：放大后的气泡底边不超过 max(原始底边, 屏幕 y=138)，即默认战斗框顶边（y=141）之上，
+    # 超出部分整体上移；上移后顶边至少留 4px 屏幕边距。
     a.mtc1("$zero", "$f19")
-    a.lwc1("$f18", 0x0C, "$t0")  # 272.0
     a.mul_s("$f0", "$f15", "$f17")
-    a.add_s("$f0", "$f14", "$f0")
-    a.c_lt_s("$f18", "$f0")
+    a.add_s("$f0", "$f14", "$f0")      # 放大后底边（屏幕坐标）
+    a.add_s("$f1", "$f14", "$f15")     # 原始底边
+    a.lwc1("$f18", 0x0C, "$t0")  # 138.0
+    a.c_lt_s("$f1", "$f18")
+    a.nop()
+    a.bc1f("ds_lim_ok")
+    a.nop()
+    a.mov_s("$f1", "$f18")
+    a.label("ds_lim_ok")
+    a.c_lt_s("$f1", "$f0")
+    a.nop()
+    a.bc1f("ds_top_chk")
+    a.nop()
+    a.sub_s("$f19", "$f1", "$f0")
+    a.label("ds_top_chk")
+    a.add_s("$f1", "$f14", "$f19")     # 上移后的顶边
+    a.lwc1("$f18", 0x10, "$t0")  # 4.0
+    a.c_lt_s("$f1", "$f18")
     a.nop()
     a.bc1f("ds_yoff_ok")
     a.nop()
-    a.sub_s("$f19", "$f18", "$f0")
-    a.div_s("$f19", "$f19", "$f7")
+    a.sub_s("$f0", "$f18", "$f1")
+    a.add_s("$f19", "$f19", "$f0")
     a.label("ds_yoff_ok")
+    a.div_s("$f19", "$f19", "$f7")     # 屏幕像素 -> 房间坐标
 
     a.sll("$t6", "$t5", 5)
     a.addu("$t6", "$t4", "$t6")
@@ -673,14 +693,20 @@ def patch_eboot_sharp_bubble(eb: bytearray) -> int:
 
     seg = bytearray(0x1000)
     seg[0:len(code_bytes)] = code_bytes
-    struct.pack_into("<7f", seg, 0x800, 0.99, 1.0, 480.0, 272.0, 4.0, 0.5, 2.0)
+    struct.pack_into("<7f", seg, 0x800, 0.99, 1.0, 472.0, 138.0, 4.0, 0.5, 2.0)
     blcon_tpags = [35, 36, 41, 45, 48, 49, 51, 52, 57, 107, 338, 354, 360, -1]
     struct.pack_into(f"<{len(blcon_tpags)}i", seg, 0x820, *blcon_tpags)
 
-    pad = (0x1000 - (len(elf) % 0x1000)) % 0x1000
-    seg_file_off = len(elf) + pad
-    elf.extend(b"\x00" * pad)
-    elf.extend(seg)
+    if upgrade:
+        seg_file_off = struct.unpack_from("<I", elf, e_phoff + 3 * e_phentsize + 4)[0]
+        if bytes(elf[seg_file_off:seg_file_off + 0x1000]) == bytes(seg):
+            return 0
+        elf[seg_file_off:seg_file_off + 0x1000] = seg
+    else:
+        pad = (0x1000 - (len(elf) % 0x1000)) % 0x1000
+        seg_file_off = len(elf) + pad
+        elf.extend(b"\x00" * pad)
+        elf.extend(seg)
 
     struct.pack_into("<H", elf, 44, 4)
     struct.pack_into(
